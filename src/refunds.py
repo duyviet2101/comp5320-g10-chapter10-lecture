@@ -67,16 +67,7 @@ def _rider_back(rider, paid, hours_before):
     return _visitor_back(paid, hours_before)
 
 
-def quote_refund(rider, route, trips, hours_before, seats=None, fee=None, voucher=0):
-    fare = FARES[rider]
-    if seats is None:
-        seats = 1
-    if trips < 0 or seats < 0:
-        raise ValueError("trips and seats cannot be negative")
-
-    paid = _route_paid(fare, route, trips, seats)
-    back = _rider_back(rider, paid, hours_before)
-
+def _adjust_back(back, voucher, fee):
     if voucher:
         back = back - voucher
     if fee is None:
@@ -86,6 +77,19 @@ def quote_refund(rider, route, trips, hours_before, seats=None, fee=None, vouche
         back = back - fee
     if back < 0:
         back = 0
+    return back
+
+
+def quote_refund(rider, route, trips, hours_before, seats=None, fee=None, voucher=0):
+    fare = FARES[rider]
+    if seats is None:
+        seats = 1
+    if trips < 0 or seats < 0:
+        raise ValueError("trips and seats cannot be negative")
+
+    paid = _route_paid(fare, route, trips, seats)
+    back = _rider_back(rider, paid, hours_before)
+    back = _adjust_back(back, voucher, fee)
     return _money(back)
 
 
