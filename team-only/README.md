@@ -4,6 +4,8 @@ Answers and notes that the class must not see before the session. `make_class_co
 
 | Path | What it is |
 |---|---|
+| `SCRIPT_LECTURE.md` | What each speaker says in the lecture |
+| `SCRIPT_TUTORIAL.md` | What Speaker 5 says in the tutorial |
 | `demo_answer_key.md` | Odd rules in the demo code |
 | `instructor_review.md` | Weak points and hard questions |
 | `lab/FACILITATOR_GUIDE.md` | How to lead the tutorial. **Speaker 5 starts here** |
