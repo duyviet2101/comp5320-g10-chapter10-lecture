@@ -36,7 +36,6 @@ tools/new_workspace.sh fallback ../../replay-2 && tools/check.sh ../../replay-2 
 | `tools/diff_fuzz.py` | Runs old and new code on the same inputs |
 | `evidence/summary.md` | Results of every recorded run, with limits |
 | `DEMO_SCRIPT.md` | What we do in class, minute by minute |
-| `ANSWER_KEY.md` | The odd rules we planted. Do not show the agent |
 
 | Tag | Version |
 |---|---|

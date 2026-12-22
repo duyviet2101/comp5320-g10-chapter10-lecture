@@ -10,7 +10,7 @@ Done on 2026-12-22, reading as an instructor would. A person still needs to repe
 | Demo workspace | The copy given to the agent still had tags for the answer versions | The copy has no tags, other branches or remote |
 | Slide 2 | "The new code passed its tests" is not in the SEC order | Removed |
 | Slides 6, 9, 10, 12, 26 | Some phrases of six words matched the chapter | Reworded |
-| Speakers | Speaker 4 had 24 minutes | Research moved to Speaker 3 |
+| Speakers | Speaker 4 had 24 minutes | Research moved to Speaker 5, who also leads the tutorial |
 
 ## Hard questions to prepare for
 
@@ -25,7 +25,7 @@ Done on 2026-12-22, reading as an instructor would. A person still needs to repe
 
 ## Weak points still there
 
-- The plan is exactly 75 minutes, with no spare time. `slides/outline.md` says what to cut first.
+- The lecture is exactly 75 minutes, with no spare time. `slides/outline.md` says what to cut first.
 - A live run may make no mistake. The script has a recorded replay.
 - The second round has six runs, five of them with one model.
 - Slides 13 and 32 are dense. Do not read them aloud.

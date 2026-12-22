@@ -17,7 +17,7 @@ We use the smaller model on purpose: it changed behaviour in 4 of 5 recorded run
 - [ ] Agent signed in; `claude --model haiku` opens in `../../live-1`
 - [ ] Agent is allowed to run `uv run` and `git`, so no permission prompt stops it
 - [ ] Terminal font at 18 pt or more; notifications off
-- [ ] `ANSWER_KEY.md` closed
+- [ ] `team-only/demo_answer_key.md` closed
 - [ ] One person watches the Teams chat
 
 ## Steps
@@ -54,4 +54,4 @@ A recorded run took 48 to 89 seconds. Give a live run 3 minutes at most, then sw
 | The agent is slow or offline at stage 2 | Use `../../replay-1` |
 | The agent is slow or offline at stage 5 | Use `../../replay-2` |
 | The terminal fails | Slides 22 and 24 show the same results; then the backup video |
-| A different test fails | Read its name aloud and find the rule in `ANSWER_KEY.md` |
+| A different test fails | Read its name aloud and find the rule in `team-only/demo_answer_key.md` |

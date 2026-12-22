@@ -31,8 +31,8 @@ Generated from the slide file. The words to say, time, speaker and source IDs ar
 | 25 | Debug like a scientist, not like a gambler | Four steps + bisect | Speaker 3 | 2 | 58 | [P10]; [B1] 10.9 |
 | 26 | Code without tests is legacy, even if it is new | Before/after seam code | Speaker 3 | 2 | 60 | [P4]; [P6] via [B1] 10.10 |
 | 27 | Tests keep what it does. Only you can keep why | Comment pair, three documents, maturity ladder | Speaker 3 | 2 | 62 | [P7]; [B1] 10.11-10.12 |
-| 28 | One in five wrong refactorings passed the old tests | Native bar chart + 1-in-5 | Speaker 3 | 3 | 65 | [R1] Tables 2 and 3, section 3.2, section 4 |
-| 29 | AI also repays debt, but mostly the easy kind | Two bars + survival number | Speaker 3 | 3 | 68 | [R2] v3 abstract, RQ3, Table 6, section 8 |
+| 28 | One in five wrong refactorings passed the old tests | Native bar chart + 1-in-5 | Speaker 5 | 3 | 65 | [R1] Tables 2 and 3, section 3.2, section 4 |
+| 29 | AI also repays debt, but mostly the easy kind | Two bars + survival number | Speaker 5 | 3 | 68 | [R2] v3 abstract, RQ3, Table 6, section 8 |
 | 30 | Your turn: what would you do on Monday? | Two cases side by side | All | 5 | 73 | [B1] review questions 1 and 2 |
 | 31 | Three things to remember | Three numbered takeaways | All | 2 | 75 | [B1] 10.13 |
 | 32 | References | Reference list | None | 0 | 75 | All |

@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the demo needs the tags
+      - uses: astral-sh/setup-uv@v5
+      - run: git config --global user.name CI && git config --global user.email ci@example.com
+      - run: make test
+      - run: make demo
+      - name: The starter zip works after unzipping
+        run: |
+          unzip -q tutorial/starter.zip -d "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP/tutorial10-starter"
+          uv run pytest -q
+          uv run python tools/hotspots.py

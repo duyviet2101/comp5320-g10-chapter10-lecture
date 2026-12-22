@@ -20,7 +20,7 @@
 
 - **Output:** `slides/`
 - **Checked:** file validation passes; every page was rendered and looked at; notes give speaker, time and sources; total is 75 minutes; no copied run of six words from the chapter except standard names, titles, commands and one attributed definition.
-- **Wrong and fixed:** chart labels missing on slide 15; see also `instructor_review.md`.
+- **Wrong and fixed:** chart labels missing on slide 15; see also `team-only/instructor_review.md`.
 - **Not checked:** how it looks in PowerPoint (we rendered it with LibreOffice), and real speaking time.
 
 ## 2026-12-22, steps 4 and 5: demo
@@ -32,5 +32,14 @@
 
 ## 2026-12-22, step 8: sceptical review
 
-- **Output:** `verification/instructor_review.md`
+- **Output:** `team-only/instructor_review.md`
 - **Reviewer and date:** TODO (a person must confirm every entry above)
+
+## 2026-12-22, tutorial
+
+- **Output:** `tutorial/`
+- **Checked:** the starter zip unpacks and its 8 tests pass; each of the eight wrong versions gives different results from the original; two agents did the tutorial from the zip.
+- **Results:** the starter's own tests catch 0 of 8 wrong versions. Tests by claude-sonnet-5-6 (107 new) and claude-haiku-5-5 (74 new) each catch 8 of 8. Refactor by claude-sonnet-5-6: complexity 23 to 6, 0 of 69,120 inputs differ.
+- **Wrong and fixed:** ink prices were whole cents, so one "wrong" version gave the same results as the original. The first haiku run could not run Python and wrote no tests; the prompt now says to use `uv run python`.
+- **Not checked:** Windows, a team using its own project, and real timing with people.
+- **Reviewer and date:** TODO
