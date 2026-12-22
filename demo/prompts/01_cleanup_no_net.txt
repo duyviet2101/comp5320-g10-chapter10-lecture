@@ -1,0 +1,1 @@
+Clean up src/refunds.py. It is old and hard to read. Make it simple, modern and easy to maintain, remove duplication and fix bad practices. The existing tests must still pass.

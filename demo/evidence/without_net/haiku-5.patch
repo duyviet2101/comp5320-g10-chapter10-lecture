@@ -1,0 +1,164 @@
+diff --git a/src/refunds.py b/src/refunds.py
+index 769bef0..e5d54b1 100644
+--- a/src/refunds.py
++++ b/src/refunds.py
+@@ -1,77 +1,101 @@
+ """Refunds for cancelled shuttle bookings."""
+ 
+-FARES = {"student": 1.25, "staff": 2.35, "visitor": 4.15}
++import math
++from typing import NamedTuple
+ 
++FARES: dict[str, float] = {"student": 1.25, "staff": 2.35, "visitor": 4.15}
+ 
+-def _money(x):
+-    return int(x * 100 + 0.5) / 100.0
++# Money is rounded half-up to cents after each step, as the original pricing did.
++DISCOUNT_FEE_THRESHOLD = 5  # refunds above this get a 5% discount when no fee is given
++NO_FEE_DISCOUNT = 0.95
+ 
+ 
+-def quote_refund(rider, route, trips, hours_before, seats=None, fee=None, voucher=0):
+-    fare = FARES[rider]
+-    if seats is None:
+-        seats = 1
+-    if trips < 0 or seats < 0:
+-        raise ValueError("trips and seats cannot be negative")
++class Route(NamedTuple):
++    price_multiplier: float  # extra cost per trip compared with the base fare
++    discount_from_trip: int  # 1-based trip number where the trip discount starts
++    trip_discount: float
++
++
++ROUTES: dict[str, Route] = {
++    "city": Route(price_multiplier=1.0, discount_from_trip=5, trip_discount=0.9),
++    "airport": Route(price_multiplier=1.5, discount_from_trip=4, trip_discount=0.85),
++}
++
++
++def _money(amount: float) -> float:
++    """Round half-up to two decimal places."""
++    return math.floor(amount * 100 + 0.5) / 100
++
++
++def _amount_paid(fare: float, seats: int, route: Route, trips: int) -> float:
++    paid = 0.0
++    for trip in range(1, trips + 1):
++        leg = fare * seats * route.price_multiplier
++        if trip >= route.discount_from_trip:
++            leg *= route.trip_discount
++        paid = _money(paid + leg)
++    return paid
+ 
+-    paid = 0
+-    if route == "city":
+-        for i in range(trips):
+-            leg = fare * seats
+-            if i > 3:
+-                leg = leg * 0.9
+-            paid = _money(paid + leg)
+-    elif route == "airport":
+-        for i in range(trips):
+-            leg = fare * seats * 1.5
+-            if i >= 3:
+-                leg = leg * 0.85
+-            paid = _money(paid + leg)
+-    else:
+-        raise ValueError("unknown route: " + str(route))
+ 
++def _refund_share(rider: str, hours_before: float) -> float:
++    """Fraction of the amount paid that is refunded for a cancellation this early."""
+     if rider == "student":
+         if hours_before > 24:
+-            back = paid
+-        else:
+-            if hours_before > 2:
+-                back = _money(paid * 0.75)
+-            else:
+-                back = 0
++            return 1.0
++        if hours_before > 2:
++            return 0.75
+     elif rider == "staff":
+         if hours_before >= 24:
+-            back = paid
+-        else:
+-            if hours_before > 2:
+-                back = _money(paid * 0.5)
+-            else:
+-                back = 0
+-    else:
++            return 1.0
++        if hours_before > 2:
++            return 0.5
++    elif rider == "visitor":
+         if hours_before > 48:
+-            back = paid
+-        else:
+-            if hours_before > 24:
+-                back = _money(paid * 0.5)
+-            else:
+-                back = 0
+-
+-    if voucher:
+-        back = back - voucher
++            return 1.0
++        if hours_before > 24:
++            return 0.5
++    return 0.0
++
++
++def quote_refund(
++    rider: str,
++    route: str,
++    trips: int,
++    hours_before: float,
++    seats: int | None = None,
++    fee: float | None = None,
++    voucher: float = 0,
++) -> float:
++    """Return the refund in USD for a cancelled booking.
++
++    Raises KeyError for an unknown rider type and ValueError for an unknown
++    route or negative trips/seats.
++    """
++    fare = FARES[rider]  # KeyError for an unknown rider type
++    seats = 1 if seats is None else seats
++    if trips < 0 or seats < 0:
++        raise ValueError("trips and seats cannot be negative")
++    if route not in ROUTES:
++        raise ValueError(f"unknown route: {route}")
++
++    paid = _amount_paid(fare, seats, ROUTES[route], trips)
++    back = _money(paid * _refund_share(rider, hours_before))
++
++    back -= voucher
+     if fee is None:
+-        if back > 5:
+-            back = _money(back * 0.95)
++        if back > DISCOUNT_FEE_THRESHOLD:
++            back = _money(back * NO_FEE_DISCOUNT)
+     else:
+-        back = back - fee
+-    if back < 0:
+-        back = 0
+-    return _money(back)
++        back -= fee
++    return _money(max(back, 0))
+ 
+ 
+-def daily_total(bookings):
+-    total = 0
+-    for b in bookings:
++def daily_total(bookings: list[dict]) -> float:
++    """Sum the refunds for all bookings, skipping any that cannot be priced."""
++    total = 0.0
++    for booking in bookings:
+         try:
+-            total = total + quote_refund(**b)
+-        except:
+-            pass
++            total += quote_refund(**booking)
++        except (KeyError, TypeError, ValueError):
++            continue
+     return _money(total)

@@ -1,0 +1,4 @@
+Refactor src/refunds.py to cyclomatic complexity <= 5 per function (measure with: uv run radon cc src -s).
+Invariants: identical return values, identical exception types and messages, no new dependencies, no public signature changes.
+Two rules that look alike may differ on purpose. If you find a difference, keep it and mention it.
+Apply ONE technique per commit and run the full test suite (uv run pytest -q) after each. If any test fails, revert and explain. Do not modify any file in tests/. Keep commit messages to one plain line with no trailers.

@@ -1,0 +1,176 @@
+diff --git a/src/refunds.py b/src/refunds.py
+index 769bef0..0f3277d 100644
+--- a/src/refunds.py
++++ b/src/refunds.py
+@@ -1,77 +1,114 @@
+ """Refunds for cancelled shuttle bookings."""
+ 
+-FARES = {"student": 1.25, "staff": 2.35, "visitor": 4.15}
++from dataclasses import dataclass
+ 
++SERVICE_FEE_THRESHOLD = 5
++SERVICE_FEE_MULTIPLIER = 0.95  # the rider keeps 95%
+ 
+-def _money(x):
+-    return int(x * 100 + 0.5) / 100.0
++
++@dataclass(frozen=True)
++class RiderRules:
++    fare: float
++    full_refund_hours: int
++    partial_refund_hours: int
++    partial_refund_rate: float
++    full_refund_at_cutoff: bool = False  # is exactly full_refund_hours enough?
++
++    def refund_rate(self, hours_before):
++        if hours_before > self.full_refund_hours:
++            return 1
++        if self.full_refund_at_cutoff and hours_before == self.full_refund_hours:
++            return 1
++        if hours_before > self.partial_refund_hours:
++            return self.partial_refund_rate
++        return 0
++
++
++@dataclass(frozen=True)
++class RouteRules:
++    fare_multiplier: float
++    full_price_trips: int  # later trips are discounted
++    discount_multiplier: float
++
++
++RIDERS = {
++    "student": RiderRules(
++        fare=1.25,
++        full_refund_hours=24,
++        partial_refund_hours=2,
++        partial_refund_rate=0.75,
++    ),
++    "staff": RiderRules(
++        fare=2.35,
++        full_refund_hours=24,
++        partial_refund_hours=2,
++        partial_refund_rate=0.5,
++        full_refund_at_cutoff=True,
++    ),
++    "visitor": RiderRules(
++        fare=4.15,
++        full_refund_hours=48,
++        partial_refund_hours=24,
++        partial_refund_rate=0.5,
++    ),
++}
++
++ROUTES = {
++    "city": RouteRules(fare_multiplier=1, full_price_trips=4, discount_multiplier=0.9),
++    "airport": RouteRules(fare_multiplier=1.5, full_price_trips=3, discount_multiplier=0.85),
++}
++
++
++def _money(amount):
++    """Round a non-negative amount to cents, with halves rounded up."""
++    return int(amount * 100 + 0.5) / 100
++
++
++def _amount_paid(fare, route_rules, trips, seats):
++    full_price = fare * seats * route_rules.fare_multiplier
++    discounted_price = full_price * route_rules.discount_multiplier
++    paid = 0
++    for trip in range(trips):
++        price = full_price if trip < route_rules.full_price_trips else discounted_price
++        paid = _money(paid + price)  # round after every trip, not once at the end
++    return paid
+ 
+ 
+ def quote_refund(rider, route, trips, hours_before, seats=None, fee=None, voucher=0):
+-    fare = FARES[rider]
++    """Return the refund in USD, never below zero.
++
++    By default a percentage service fee applies to refunds above the threshold.
++    An explicit `fee` is a flat amount that replaces it, so `fee=0` waives it.
++
++    Raises KeyError for an unknown rider, and ValueError for an unknown route
++    or negative trips or seats.
++    """
++    rider_rules = RIDERS[rider]
+     if seats is None:
+         seats = 1
+     if trips < 0 or seats < 0:
+         raise ValueError("trips and seats cannot be negative")
++    if route not in ROUTES:
++        raise ValueError(f"unknown route: {route}")
+ 
+-    paid = 0
+-    if route == "city":
+-        for i in range(trips):
+-            leg = fare * seats
+-            if i > 3:
+-                leg = leg * 0.9
+-            paid = _money(paid + leg)
+-    elif route == "airport":
+-        for i in range(trips):
+-            leg = fare * seats * 1.5
+-            if i >= 3:
+-                leg = leg * 0.85
+-            paid = _money(paid + leg)
+-    else:
+-        raise ValueError("unknown route: " + str(route))
+-
+-    if rider == "student":
+-        if hours_before > 24:
+-            back = paid
+-        else:
+-            if hours_before > 2:
+-                back = _money(paid * 0.75)
+-            else:
+-                back = 0
+-    elif rider == "staff":
+-        if hours_before >= 24:
+-            back = paid
+-        else:
+-            if hours_before > 2:
+-                back = _money(paid * 0.5)
+-            else:
+-                back = 0
+-    else:
+-        if hours_before > 48:
+-            back = paid
+-        else:
+-            if hours_before > 24:
+-                back = _money(paid * 0.5)
+-            else:
+-                back = 0
++    paid = _amount_paid(rider_rules.fare, ROUTES[route], trips, seats)
++    refund = _money(paid * rider_rules.refund_rate(hours_before))
+ 
+     if voucher:
+-        back = back - voucher
+-    if fee is None:
+-        if back > 5:
+-            back = _money(back * 0.95)
+-    else:
+-        back = back - fee
+-    if back < 0:
+-        back = 0
+-    return _money(back)
++        refund -= voucher
++    if fee is not None:
++        refund -= fee
++    elif refund > SERVICE_FEE_THRESHOLD:
++        refund = _money(refund * SERVICE_FEE_MULTIPLIER)
++    return _money(max(refund, 0))
+ 
+ 
+ def daily_total(bookings):
++    """Return the sum of all refunds, skipping bookings that cannot be quoted."""
+     total = 0
+-    for b in bookings:
++    for booking in bookings:
+         try:
+-            total = total + quote_refund(**b)
+-        except:
+-            pass
++            total += quote_refund(**booking)
++        except Exception:  # one bad booking must not stop the nightly report
++            continue
+     return _money(total)

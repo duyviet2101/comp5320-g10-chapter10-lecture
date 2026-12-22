@@ -1,0 +1,136 @@
+diff --git a/src/refunds.py b/src/refunds.py
+index 769bef0..10cc92c 100644
+--- a/src/refunds.py
++++ b/src/refunds.py
+@@ -7,54 +7,64 @@ def _money(x):
+     return int(x * 100 + 0.5) / 100.0
+ 
+ 
+-def quote_refund(rider, route, trips, hours_before, seats=None, fee=None, voucher=0):
+-    fare = FARES[rider]
+-    if seats is None:
+-        seats = 1
+-    if trips < 0 or seats < 0:
+-        raise ValueError("trips and seats cannot be negative")
++# (route, multiplier on the fare, first trip index to discount, discount)
++# City discounts from the 5th trip (index 4); airport from the 4th (index 3).
++_ROUTES = (
++    ("city", 1.0, 4, 0.9),
++    ("airport", 1.5, 3, 0.85),
++)
++
++
++def _route_terms(route):
++    # Compare with == rather than a dict lookup so unhashable routes keep their ValueError.
++    for name, multiplier, first_discount, discount in _ROUTES:
++        if route == name:
++            return multiplier, first_discount, discount
++    raise ValueError("unknown route: " + str(route))
+ 
++
++def _route_paid(fare, route, trips, seats):
++    multiplier, first_discount, discount = _route_terms(route)
+     paid = 0
+-    if route == "city":
+-        for i in range(trips):
+-            leg = fare * seats
+-            if i > 3:
+-                leg = leg * 0.9
+-            paid = _money(paid + leg)
+-    elif route == "airport":
+-        for i in range(trips):
+-            leg = fare * seats * 1.5
+-            if i >= 3:
+-                leg = leg * 0.85
+-            paid = _money(paid + leg)
+-    else:
+-        raise ValueError("unknown route: " + str(route))
+-
+-    if rider == "student":
+-        if hours_before > 24:
+-            back = paid
+-        else:
+-            if hours_before > 2:
+-                back = _money(paid * 0.75)
+-            else:
+-                back = 0
+-    elif rider == "staff":
+-        if hours_before >= 24:
+-            back = paid
+-        else:
+-            if hours_before > 2:
+-                back = _money(paid * 0.5)
+-            else:
+-                back = 0
+-    else:
+-        if hours_before > 48:
+-            back = paid
+-        else:
+-            if hours_before > 24:
+-                back = _money(paid * 0.5)
+-            else:
+-                back = 0
++    for i in range(trips):
++        leg = fare * seats * multiplier
++        if i >= first_discount:
++            leg = leg * discount
++        paid = _money(paid + leg)
++    return paid
++
++
++def _student_back(paid, hours_before):
++    if hours_before > 24:
++        return paid
++    if hours_before > 2:
++        return _money(paid * 0.75)
++    return 0
++
++
++def _staff_back(paid, hours_before):
++    if hours_before >= 24:
++        return paid
++    if hours_before > 2:
++        return _money(paid * 0.5)
++    return 0
++
+ 
++def _visitor_back(paid, hours_before):
++    if hours_before > 48:
++        return paid
++    if hours_before > 24:
++        return _money(paid * 0.5)
++    return 0
++
++
++# Notice rules differ by rider on purpose: students and staff get a full
++# refund only above 24 hours (staff at exactly 24 qualifies, students do not),
++# visitors need more than 48 hours.
++_POLICIES = {"student": _student_back, "staff": _staff_back, "visitor": _visitor_back}
++
++
++def _adjust(back, voucher, fee):
+     if voucher:
+         back = back - voucher
+     if fee is None:
+@@ -62,6 +72,21 @@ def quote_refund(rider, route, trips, hours_before, seats=None, fee=None, vouche
+             back = _money(back * 0.95)
+     else:
+         back = back - fee
++    return back
++
++
++def quote_refund(rider, route, trips, hours_before, seats=None, fee=None, voucher=0):
++    fare = FARES[rider]
++    if seats is None:
++        seats = 1
++    if trips < 0 or seats < 0:
++        raise ValueError("trips and seats cannot be negative")
++
++    paid = _route_paid(fare, route, trips, seats)
++
++    back = _POLICIES[rider](paid, hours_before)
++
++    back = _adjust(back, voucher, fee)
+     if back < 0:
+         back = 0
+     return _money(back)
