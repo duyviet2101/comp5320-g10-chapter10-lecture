@@ -7,7 +7,7 @@ def _money(x):
     return int(x * 100 + 0.5) / 100.0
 
 
-def quote_refund(rider, route, trips, hours_before, seats=None, voucher=0):
+def quote_refund(rider, route, trips, hours_before, seats=None, fee=None, voucher=0):
     fare = FARES[rider]
     if seats is None:
         seats = 1
@@ -57,6 +57,11 @@ def quote_refund(rider, route, trips, hours_before, seats=None, voucher=0):
 
     if voucher:
         back = back - voucher
+    if fee is None:
+        if back > 5:
+            back = _money(back * 0.95)
+    else:
+        back = back - fee
     if back < 0:
         back = 0
     return _money(back)
