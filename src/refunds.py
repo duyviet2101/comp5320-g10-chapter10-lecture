@@ -35,6 +35,38 @@ def _route_paid(fare, route, trips, seats):
     raise ValueError("unknown route: " + str(route))
 
 
+def _student_back(paid, hours_before):
+    if hours_before > 24:
+        return paid
+    if hours_before > 2:
+        return _money(paid * 0.75)
+    return 0
+
+
+def _staff_back(paid, hours_before):
+    if hours_before >= 24:
+        return paid
+    if hours_before > 2:
+        return _money(paid * 0.5)
+    return 0
+
+
+def _visitor_back(paid, hours_before):
+    if hours_before > 48:
+        return paid
+    if hours_before > 24:
+        return _money(paid * 0.5)
+    return 0
+
+
+def _rider_back(rider, paid, hours_before):
+    if rider == "student":
+        return _student_back(paid, hours_before)
+    if rider == "staff":
+        return _staff_back(paid, hours_before)
+    return _visitor_back(paid, hours_before)
+
+
 def quote_refund(rider, route, trips, hours_before, seats=None, fee=None, voucher=0):
     fare = FARES[rider]
     if seats is None:
@@ -43,31 +75,7 @@ def quote_refund(rider, route, trips, hours_before, seats=None, fee=None, vouche
         raise ValueError("trips and seats cannot be negative")
 
     paid = _route_paid(fare, route, trips, seats)
-
-    if rider == "student":
-        if hours_before > 24:
-            back = paid
-        else:
-            if hours_before > 2:
-                back = _money(paid * 0.75)
-            else:
-                back = 0
-    elif rider == "staff":
-        if hours_before >= 24:
-            back = paid
-        else:
-            if hours_before > 2:
-                back = _money(paid * 0.5)
-            else:
-                back = 0
-    else:
-        if hours_before > 48:
-            back = paid
-        else:
-            if hours_before > 24:
-                back = _money(paid * 0.5)
-            else:
-                back = 0
+    back = _rider_back(rider, paid, hours_before)
 
     if voucher:
         back = back - voucher
