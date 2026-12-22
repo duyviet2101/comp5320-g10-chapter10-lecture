@@ -1,0 +1,44 @@
+"""Refunds for cancelled shuttle bookings."""
+
+FARES = {"student": 1.25, "staff": 2.35, "visitor": 4.15}
+
+
+def _money(x):
+    return int(x * 100 + 0.5) / 100.0
+
+
+def quote_refund(rider, route, trips, hours_before, seats=None):
+    fare = FARES[rider]
+    if seats is None:
+        seats = 1
+    if trips < 0 or seats < 0:
+        raise ValueError("trips and seats cannot be negative")
+
+    paid = 0
+    if route == "city":
+        for i in range(trips):
+            leg = fare * seats
+            paid = _money(paid + leg)
+    else:
+        raise ValueError("unknown route: " + str(route))
+
+    if rider == "student":
+        if hours_before > 24:
+            back = paid
+        else:
+            if hours_before > 2:
+                back = _money(paid * 0.75)
+            else:
+                back = 0
+    else:
+        if hours_before > 48:
+            back = paid
+        else:
+            if hours_before > 24:
+                back = _money(paid * 0.5)
+            else:
+                back = 0
+
+    if back < 0:
+        back = 0
+    return _money(back)
