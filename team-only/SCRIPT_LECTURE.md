@@ -10,7 +10,7 @@ The live demo is on slides 21-24. Speaker 4 also needs `demo/DEMO_SCRIPT.md` for
 
 *Before we start*
 
-Good morning, we are Group 10. While people join: Speaker 5 watches the chat, so please type questions there at any time.
+Good afternoon, we are Group 10. While people join: Speaker 5 watches the chat, so please type questions there at any time.
 
 ### Slide 2: Would you approve this deployment?
 
