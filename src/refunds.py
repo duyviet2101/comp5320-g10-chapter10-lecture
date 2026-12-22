@@ -38,6 +38,14 @@ def quote_refund(rider, route, trips, hours_before, seats=None):
                 back = _money(paid * 0.75)
             else:
                 back = 0
+    elif rider == "staff":
+        if hours_before >= 24:
+            back = paid
+        else:
+            if hours_before > 2:
+                back = _money(paid * 0.5)
+            else:
+                back = 0
     else:
         if hours_before > 48:
             back = paid
