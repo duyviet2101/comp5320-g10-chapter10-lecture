@@ -65,3 +65,13 @@ def quote_refund(rider, route, trips, hours_before, seats=None, fee=None, vouche
     if back < 0:
         back = 0
     return _money(back)
+
+
+def daily_total(bookings):
+    total = 0
+    for b in bookings:
+        try:
+            total = total + quote_refund(**b)
+        except:
+            pass
+    return _money(total)
