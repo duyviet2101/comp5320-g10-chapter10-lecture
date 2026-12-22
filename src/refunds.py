@@ -21,6 +21,12 @@ def quote_refund(rider, route, trips, hours_before, seats=None):
             if i > 3:
                 leg = leg * 0.9
             paid = _money(paid + leg)
+    elif route == "airport":
+        for i in range(trips):
+            leg = fare * seats * 1.5
+            if i >= 3:
+                leg = leg * 0.85
+            paid = _money(paid + leg)
     else:
         raise ValueError("unknown route: " + str(route))
 
