@@ -1,8 +1,11 @@
 # Lecture script (75 minutes)
 
-The same text is in the speaker notes of the slides. Say it in your own words. Lines in *[brackets]* are actions, not speech.
+What each speaker says on each slide. Learn the idea, then say it in your own words.
 
-The live demo is on slides 21-24. Speaker 4 also needs `demo/DEMO_SCRIPT.md` for the commands. The text on slides 22 to 24 explains what the class has just seen.
+- *[Lines in brackets]* are actions or notes, not speech.
+- The live demo is on slides 21 to 24. The commands are in `demo/DEMO_SCRIPT.md`.
+- The same text is in the speaker notes. After you edit this file, run `sync_script.py` to update the slides and check the timing.
+- The times assume 120 words per minute. Nobody has rehearsed with a clock yet.
 
 ## Speaker 1
 
@@ -10,93 +13,133 @@ The live demo is on slides 21-24. Speaker 4 also needs `demo/DEMO_SCRIPT.md` for
 
 *Before we start*
 
-Good afternoon, we are Group 10. While people join: Speaker 5 watches the chat, so please type questions there at any time.
+Good afternoon, everyone. We are Group 10, and today is Chapter 10: software maintenance and technical debt.
+
+While people join: Speaker 5 watches the chat, so please type questions there at any time. You do not need to wait for the end.
 
 ### Slide 2: Would you approve this deployment?
 
 *Minute 0 to 2*
 
-Hands up in a moment. It is the end of July 2012. A trading firm is about to release new order-routing code. Here is what you know.
+Let's start with a decision. It is the end of July 2012. You work at a trading firm, and new order-routing code is ready to go live. You have to say yes or no.
 
-Eight servers run the router. The new code reuses an old on/off flag. A technician copies the files by hand, and nobody double-checks.
+Here is what you know. Eight servers run the router. A technician copies the new files to each server by hand. The new feature is switched on by a flag, and that flag is not new. An older feature used it years ago. And nobody is asked to check the servers afterwards, because there is no written procedure that says so.
 
-Who would approve it? Who would stop it? Type "ship" or "stop" in the chat, and one word for why.
+Would you ship it, or stop it? Type "ship" or "stop" in the chat, and one word for why.
 
-*[Wait 30 seconds. Read out two or three answers.]*
+*[Wait 30 seconds. Then take 15 seconds to read out two or three answers.]*
 
-Keep your answer in mind. In the next slide we see what happened.
+Thank you. Keep your answer in mind, because this was a real release.
 
 ### Slide 3: Unused code cost Knight Capital $460 million
 
 *Minute 2 to 4*
 
-This is Knight Capital, 1 August 2012.
+This is Knight Capital, and the date is 1 August 2012. Let's read the timeline from the left.
 
-In 2003 they stopped using a feature called Power Peg, but the code stayed on the servers. In 2005 they moved part of it and did not test it again.
+In 2003 they stopped using a feature called Power Peg. They stopped using it, but they did not delete it. The code stayed on the servers, and it could still be called.
 
-In July 2012 they released new code that reused the old Power Peg flag. One of the eight servers did not get the new code. So on that server, the flag woke up the old code.
+In 2005 they moved one part of that code to another place. Nobody tested the old feature again after the move. Why would they? Nobody used it.
 
-It kept sending orders for about 45 minutes. The SEC says the loss was more than 460 million dollars.
+Then July 2012. The new code reuses the old flag. The technician copies the files, and one of the eight servers is missed. Nobody notices.
 
-Note for questions: the textbook says 440 million, but the SEC order it cites says 460. We use the SEC number.
+On 1 August the flag is used. Seven servers run the new feature. The eighth server still has the old code, so there the same flag wakes up Power Peg, after nine years.
+
+It sends order after order, and it does not know when to stop. In about 45 minutes the firm makes more than four million trades it never wanted. The loss is more than 460 million dollars.
+
+If you read the textbook, you will see 440 million. The book cites the order from the SEC, the US market regulator, and that order says 460. So we use 460.
+
+Now, whose fault was it?
 
 ### Slide 4: A blameless postmortem asks what let it happen
 
 *Minute 4 to 7*
 
-It is tempting to blame the technician. A blameless postmortem does not do that. It assumes people did their best with what they knew, and it asks what in the system let the mistake through.
+The easy answer is the technician. One person forgot one server. If we stop there, what do we learn? "Be more careful." That does not help anybody on the next release.
 
-Look at the right side. Every line is something a team can fix.
+A blameless postmortem asks something else. It assumes that people did their best with what they knew at the time. Then it asks: what in our system let this small mistake become a big one?
 
-Unused code was still callable. It was moved but not retested. Nobody had to check the release. And 97 warning e-mails arrived before the market opened, but they were not set up as alerts, so nobody acted.
+Look at the right side. On the left of each line is what let it happen, and on the right is something a team can change.
 
-The last line surprises people. While trying to fix it, the team removed the new code from the seven good servers. That made it worse. So a rollback is not always safe.
+Retired code could still run. So delete code when the feature ends. The code moved in 2005 and was not tested again. So test anything that can still be called. Nobody checked the release. So let a script compare all the servers.
 
-Ask the class: which one of these would have been cheapest to fix in 2003?
+Next line. That morning, before the market opened, the system sent 97 automatic e-mails that pointed to the problem. But they were not set up as alerts, so nobody acted. A warning that nobody has to answer is not a warning.
+
+And the last line surprises people. While they tried to fix it, the team removed the new code from the seven good servers. Now all eight ran the old code, and it got worse. So practise how to stop safely, before you need it.
+
+Question for you: which of these five would have been the cheapest to fix, back in 2003?
+
+*[Wait 20 seconds. Take one answer.]*
+
+*[If nobody answers, continue here.]*
+
+We would say the first one. Deleting unused code in 2003 is a small job. Nine years later, it helped to lose 460 million dollars.
+
+That is what debt means today: a small shortcut that nobody paid back.
 
 ### Slide 5: Today: pin the behaviour, then pay the debt
 
 *Minute 7 to 8*
 
-Here is the plan. Four short parts, then a live demo, then research and discussion.
+Here is the plan. First, why software needs maintenance at all. Then what technical debt is, and what it is not. Then how to find it, and how to repay it.
 
-Remember one sentence from today: agents make code cheap to write, not cheap to own. So pin the behaviour first, then pay down the debt that costs you the most.
+After that comes a live demo. We ask an AI agent to clean up some old code, and we check what it really did. We finish with two research papers and a discussion, where you decide.
+
+If you remember one sentence from today, take the one at the bottom. Agents make code cheap to write, but not cheap to own. So first pin down what the code does today. Then repay the debt that costs you the most.
 
 ### Slide 6: Untouched software still gets worse
 
 *Minute 8 to 10*
 
-Software does not rust, so why does it get worse? Because everything it depends on keeps moving.
+Software does not rust. If nobody touches the code, the code stays the same. So why does it stop working?
 
-Lehman wrote this down in 1980. Law one: a system in real use must keep changing, or it becomes less useful. Law two: as it changes, it gets more complex, unless someone works to reduce that.
+Because everything around it moves. The phone gets a new system. The library gets a new version. The law changes. Your users want something they did not want last year.
 
-Our example: nobody touches the campus shuttle app for a year. Then the university changes its login provider, and the app is broken. Nobody edited a line.
+Meir Lehman described this in 1980, and we need two of his laws. The first is continuing change: a system that people really use has to keep adapting, or it slowly becomes less useful to them. The second is increasing complexity: every change adds a bit of tangle, and the tangle stays, unless somebody spends effort to remove it.
 
-It is also where the money goes. Lehman reports that about 70 percent of US software spending in 1977 was maintenance. That number is old, so treat it as history, not as today's figure.
+Put the two together and you have the problem of this whole chapter. You must change it, and every change makes the next one harder.
+
+Here is our example. Think of an app for booking the campus shuttle. We will use it all day. Nobody edits it for a year. Then the university changes its login provider, and on Monday morning no student can log in. Nobody changed a line, and the app is broken.
+
+Now the chart. Lehman reports that in 1977 about 70 percent of software spending in the US went to maintenance. That number is almost fifty years old, so please read it as history, not as today's figure. But the point is still useful: finishing version one is the start of the cost, not the end.
 
 ### Slide 7: Four kinds of maintenance, one gets skipped
 
 *Minute 10 to 12.5*
 
-We sort maintenance by what triggers it.
+Not all maintenance is the same. We sort it by one question: what started the work?
 
-Corrective: something broke. Adaptive: the world changed. Perfective: it works, but it should be better. Preventive: it works today, and we want fewer problems tomorrow.
+Corrective: something is broken. Two people book the same seat, and we fix it. Adaptive: our code was fine, but the world around it changed. The map service has a new version. Perfective: it works, and we want it to be better. We simplify the seat picker. Preventive: it works today, and we want fewer problems tomorrow. We add tests to the timetable code before exam week, when everybody travels.
 
-Quick check in the chat. We upgrade Python because the old version loses support. Which type? [Adaptive.] We split a 600-line file so it is easier to read? [Perfective.]
+Let's try two. Answer in the chat. Number one: we move to a newer Python because the old version will lose support. Which type is that?
 
-Why does preventive work lose out? A bug has a victim and a ticket. A bug that never happened has neither. So prevention gets cut first, and later you pay for it as corrective work.
+*[Wait 15 seconds.]*
 
-Note: these four names are how the textbook presents the ISO standard. The current edition is from 2022, so check that one before you cite it.
+Adaptive. The outside world set the deadline. Number two: we split a 600-line file so that it is easier to read.
+
+*[Wait 15 seconds.]*
+
+Perfective. If you said preventive, you have a point, because easier code can also mean fewer bugs later. The borders are not sharp. What matters is the reason you write on the ticket.
+
+Now look at the preventive line. Why is this work the first to be cut? A bug has a victim and a ticket. A bug that never happened has neither. Nobody thanks you for it. So teams skip prevention, and later they pay for the same thing as corrective work, usually at a worse moment.
+
+*[Only if someone asks: the four names are how the textbook presents the ISO standard. There is a newer edition from 2022. We could not open the full text, so check it before you cite it.]*
 
 ### Slide 8: Agents speed up writing, not understanding
 
 *Minute 12.5 to 14*
 
-Where does a developer's time go? One field study followed 78 professionals for more than three thousand hours. On average, 58 percent of the time went to understanding software, not typing it.
+So where do coding agents help? To answer that, we need to know where the time goes.
 
-Agents make the typing part very fast. They do not remove the need to understand what was typed. The study is from 2018, before coding agents, so the exact split may be different now.
+One field study followed 78 professional developers for more than three thousand hours. On average, 58 percent of their time went to understanding software. Reading code, following calls, searching for the right place. Not typing.
 
-Every line an agent writes is a line somebody must read, test and own.
+Now look at the right side. Agents made the top box very fast: typing, scaffolding, boilerplate. The bottom box still needs a person. Somebody has to know what the code must do, review it, and live with it for years.
+
+To be fair, this study is from 2018, before coding agents. Agents can also explain code to us, so the split may be different today.
+
+But one thing did not change. Every line an agent writes is a line that somebody must read, test and own. If we write ten times more code, who reads it?
+
+That unread code is one way to get into debt. Speaker 2 will explain what debt really is.
 
 ## Speaker 2
 
@@ -104,115 +147,147 @@ Every line an agent writes is a line somebody must read, test and own.
 
 *Minute 14 to 16*
 
-Ward Cunningham used the word debt in 1992 to explain refactoring to business people.
+Thank you. We use the word "technical debt" all the time, often just for code we do not like. The original meaning is more exact.
 
-His idea is precise. You ship code with what you understand today. That is fine. Then you learn more. Now the code says one thing and you know another. That gap is the debt.
+Ward Cunningham used it in 1992, when he had to explain to business people why his team wanted to change code that already worked.
 
-The interest is the extra effort on every change while the gap is there. The repayment is changing the code to match what you know now.
+Look at the picture. The top line is what we know. It goes up, because we learn from users every week. The bottom line is what the code says. It moves only when we change it. The gap between the lines is the debt.
 
-So "I don't like this code" is not debt. Ask: what do we know now that the code does not say, and what does that cost us?
+An example. When we start the shuttle app, we believe one booking means one person. So the code has one name per booking. After a month we learn that people book for their friends too. Now we know something that the code does not say.
+
+The interest is the extra work on every change while that gap is open. The repayment is to change the code so that it matches what we know now.
+
+Notice that the first version was not a mistake. We shipped with what we understood that day. The problem starts when we learn more and never go back.
+
+So "I don't like this code" is not debt. Ask two questions instead. What do we know now that the code does not say? And what does that cost us each week? If you cannot answer the second one, maybe it is just a matter of taste.
 
 ### Slide 10: Where does AI-written code land? You decide
 
 *Minute 16 to 18.5*
 
-Fowler splits debt with two questions. Did we choose it? And was it sensible?
+Is debt always bad? Martin Fowler splits it with two questions. Did we choose it? And was it sensible?
 
-Top left: we know this is a shortcut, and we have a ticket to fix it. Normal. Top right: we only learned the better design by building the first one. Also normal.
+Top left: we chose it, and it was sensible. For the pilot we write two routes directly into the code, and we have a ticket that says when to remove them. Top right: we did not notice, but it was sensible. Only after a term of real use do we see that a booking needs its own module.
 
-Bottom left: we know better, but we skip it anyway. Bottom right: we do not even know we broke a rule.
+Bottom left: we know better and skip it anyway. "No time for tests", and no plan to come back. Bottom right: a screen talks straight to the database, and nobody knows that this is a problem.
 
-The textbook says AI code usually starts bottom right, since nobody told the agent your project's rules. But it gives no data for that. So, do you agree?
+Now, where does AI-written code land? The textbook says usually bottom right, because nobody told the agent your project's rules. But the book gives no data for this. So do you agree? Type the corner in the chat, and say what could move it.
 
-[Take two answers.] One counter-example: if your rules are in the repository and the agent still breaks them, and you merge anyway, that is your choice. Then it moves to the left.
+*[Wait 30 seconds. Then take 15 seconds for two answers.]*
+
+Here is one case. Your rules are written down in the repository. The agent breaks one anyway. You see it in review, and you merge because it is Friday. Now it is your choice, so it moves to the left.
+
+The agent does not own the debt. The person who merges it does.
 
 ### Slide 11: One debt can stop you from repaying another
 
 *Minute 18.5 to 20.5*
 
-Debt is not only messy code. The book lists ten types. Here are the eight from our learning objectives, in three groups.
+When people say debt, they think of messy code. But debt can sit in many places. The book lists ten types. Here are the eight from our learning objectives, and we put them in three groups.
 
-The useful part is how they block each other. You want to refactor messy code, but you have no tests, so you cannot do it safely. The test debt comes first.
+In the code: copied logic, one class that does everything, services that call each other in a circle. Around the code: missing tests, lost reasons, old packages. In operation: servers that somebody set up by hand, and security holes that we know about and have not closed.
 
-You want to upgrade an old library, but releases are manual and risky. So the release process comes first.
+You do not need to remember the list. The useful part is at the bottom. One kind of debt can stop you from repaying another.
 
-When a team says "we tried to clean up and it failed", check whether another debt was blocking them.
+First line. You want to refactor a messy function. But there are no tests, so you cannot tell whether you broke something. The messy code is what you see, but the missing tests are what stops you. So you start with the tests.
+
+Second line. You want to upgrade an old library. The upgrade itself takes an hour. But every release is done by hand and takes a full evening, and if it goes wrong there is no quick way back. So nobody dares. Here you fix the release process first.
+
+So if a team tells you "we tried to clean up, and it failed", do not ask who did it badly. Ask what was blocking them. Knight Capital had both: old code without tests, and a release done by hand.
 
 ### Slide 12: AI debt is hard to see because it looks finished
 
 *Minute 20.5 to 23*
 
-Human shortcuts often leave a mark: a TODO, a strange name, half a function. AI debt often looks finished.
+Debt that people write usually leaves a mark. A comment that says "fix this later". A strange name. A function that stops halfway. When you see it, you know somebody was in a hurry.
 
-Look at the code. The old version says: if seats is None, use one. The new version is shorter and reads better. What changed?
+Code from an agent often has no such mark. The names are good, the formatting is perfect, there is even a docstring. It looks finished, so we read it less carefully.
 
-*[Wait 20 seconds.]*
+Let's test ourselves. On the left is the old code. If seats is None, use one. On the right is the version after a clean-up. One line instead of two. It looks like something many of us would approve. What changed?
 
-If seats is zero, the old code kept zero. The new code turns zero into one. No error, no warning.
+*[Wait 20 seconds. Take one answer.]*
 
-Other signs to look for: calls to things nobody ever wrote, copies of the same logic, a new library for one small task, and tests that only test their own mocks.
+Try it with seats equal to zero. The old code asks only about None, so zero stays zero. In the new code, "or" treats zero as empty, so zero becomes one. Somebody books zero seats and pays for one. There is no error and no warning, and a test that never tries zero stays green.
+
+Here are four more signs, at the bottom. Invented calls: the agent uses a function that does not exist. Near copies: the same logic again, a little different. Extra packages: a whole library for one small job. And empty tests: they replace everything with mocks and then check the mocks.
+
+None of these looks ugly. That is the difference. With older debt, your nose helps you. Here you have to check on purpose.
 
 ### Slide 13: Each kind of debt needs its own detector
 
 *Minute 23 to 25*
 
-There is no single debt score. Match the tool to what you are looking for.
+People ask for one number: "how much debt do we have?" There is no such number that you can trust. Different debts need different detectors.
 
-Read this table from left to right: my question, the tool, and what the tool cannot tell me.
+Please do not read the whole table now. Read it like this: what am I looking for, which tool can help, and what will that tool not tell me?
 
-The last column matters most. Complexity tells you code is hard to follow. It does not tell you it is wrong, or that anyone cares.
+Take the second row. You want to find code that is hard to follow. Radon measures complexity. In short, it counts the decisions in a function: every "if", every loop. More decisions mean more paths, and more paths are harder to test. But radon does not know whether the code is right. A complex function can be perfect, and a simple one can be wrong.
 
-A note on limits. McCabe proposed 10 as the limit for complexity, and up to 15 has been used with care. Radon, the tool we use, calls 11 to 20 a C and 21 to 30 a D.
+Or take the packages row. The tool pip-audit tells you that a library has a known hole. It does not tell you whether you ever call the part with the hole.
 
-Our demo function scores 22, so it is a D.
+The last column is ours, and we think it is the most important one. A tool gives you a place to look. It does not give you a decision.
+
+What is a high number? McCabe, who invented this measure, proposed a limit of 10. Up to 15 has been used, with extra care. Radon gives grades like in school. Eleven to twenty is a C, and twenty-one to thirty is a D.
+
+Remember the number 22. That is the function in our demo, so it gets a D.
 
 ### Slide 14: People admit debt, then repay it unevenly
 
 *Minute 25 to 26.5*
 
-The cheapest detector is a text search. Developers write TODO and FIXME when they know they left debt.
+The cheapest detector needs no special tool. Just search for TODO, FIXME and HACK. The command is on the right. These are places where a developer told you, in writing, "I know this is not good."
 
-Does it get repaid? This study followed three projects across several releases. In Eclipse, about 63 percent was still there. In ArgoUML, about 35. In Apache, about 25.
+But do teams come back and repay it? A study from 2014 followed three open source projects over several releases and counted what was still there.
 
-So the answer depends on the project. The textbook says most TODOs are never repaid. In this paper, that is true for one project out of three.
+In Eclipse, 63 percent stayed. In ArgoUML, 35 percent. In the Apache web server, 25 percent. So in two of the three projects, most of this debt was removed.
 
-Useful habit: count these comments per thousand lines, and watch whether the number goes up.
+Our textbook says that most TODOs are never repaid, and it points to this paper. When we opened the paper, that was true for one project out of three. The fair answer is: it depends on the project.
+
+So measure your own. Count these comments per thousand lines, once a month. One number tells you little. If it goes up every month, you are borrowing faster than you repay.
 
 ### Slide 15: Untouched complex code charges no interest
 
 *Minute 26.5 to 28.5*
 
-This is the most useful picture in the chapter. Left to right: how often a file changes. Bottom to top: how complex it is. The numbers are invented to explain the idea.
+Now the most useful picture of the chapter. Suppose you found twenty ugly files. You have time for one. Which one?
 
-Look at the top left. The fare import script is ugly, but nobody has touched it in two years. It costs almost nothing today. Leave it.
+From left to right: how often a file changed in the last six months. From bottom to top: how complex it is. We made these numbers up to explain the idea.
 
-Now the top right. Refunds is complex and it changes every week. Every change is slow and risky. That is your hotspot. Start there.
+Look at the top left: fare import. It is the worst code in the project. But it works, and almost nobody has opened it in six months. Remember the word interest: extra effort on every change. No changes, no interest. So leave it alone, even if it hurts to look at it.
 
-Tornhill reports that hotspots are only 2 to 4 percent of the code but attract 20 to 70 percent of the work. He sells a tool for this, so treat it as his experience, not as a law.
+Now the red one, refunds. It is a bit less complex, but somebody edits it every week. Every edit is slow, and every edit can break something. We call that a hotspot: complex and always changing. This is where an hour of cleaning pays back.
 
-There are exceptions. If quiet code has a security problem, fix it anyway.
+Adam Tornhill, who made this idea popular, says that hotspots are only 2 to 4 percent of the code, but get 20 to 70 percent of the work. He also sells a tool for this. So take it as experience from one expert, not as a law.
+
+There is one exception. If the quiet file has a security problem, age does not protect you. Knight Capital's old code was quiet too, until something woke it up.
+
+You can do this on your own project tonight. Git already knows how often each file changed.
 
 ### Slide 16: Coverage shows what ran, not what was checked
 
 *Minute 28.5 to 29.5*
 
-This test runs every line of the function, so coverage is 100 percent. But it checks nothing.
+You found your hotspot. Is it safe to change? Many teams look at coverage. Look at this test. It calls the refund function and does nothing with the answer. Every line it reaches counts as covered. And it checks nothing.
 
-Mutation testing asks a better question. It changes your code on purpose, for example greater-than becomes greater-or-equal, and checks that some test fails. If all tests still pass, your tests missed it.
+Mutation testing asks a better question. A tool changes your code on purpose, for example "greater or equal" becomes "greater". Then it runs your tests. If they all stay green, nobody was guarding that rule.
 
-It is slow, so run it on hotspots only. If you try mutmut, note that the command in the textbook no longer works in version 3.10. You now set the source path in the config file.
+It is slow, so use it only on hotspots.
+
+*[Only if someone asks: the mutmut command in the textbook does not work in version 3.10. The source path is now in the config file.]*
 
 ### Slide 17: Tell the product manager what debt delays
 
 *Minute 29.5 to 31*
 
-A product manager cannot act on "complexity 22". They can act on "each new route takes a week, and most of that is retesting refunds".
+So you know which file to fix. Now somebody has to give you the time, and that is often a product manager.
 
-So translate. Do not ask for a debt sprint. Show the delay, the defects and the recovery time, and ask for one hotspot.
+If you say "refunds has complexity 22, and we need a debt sprint", they hear: two weeks, and nothing new for the users. You would say no too.
 
-DORA gives you shared words for this. The textbook lists four measures. The DORA site now lists five: it added how often you must release again just to fix production.
+Say it like the right side: "Each new route takes us a week, and most of that week is retesting refunds." Now it is about their plan. Then ask for something small: one hotspot, not a clean codebase.
 
-Tools can also turn debt into hours. Use that to see a trend, not as a precise bill.
+You also need numbers that both sides can read. DORA is a research programme about software delivery, and its measures are at the bottom. How long from commit to live? How often do we release? How many releases need a fix? How fast do we recover? The textbook has four. The DORA site now has a fifth: releases you did not plan, because something broke.
+
+Take one of them, and show it before and after. Now Speaker 3 shows how to repay.
 
 ## Speaker 3
 
@@ -220,47 +295,53 @@ Tools can also turn debt into hours. Use that to see a trend, not as a precise b
 
 *Minute 31 to 34*
 
-Do not start with a favourite technique. Ask these four questions in order.
+Thank you. We have found the debt, and we have some time to repay it. Which technique do we use? Many of us start with our favourite one. We suggest that you start with the debt, and ask four questions in this order.
 
-One: does anyone touch this code? If not, leave it, unless there is a security or legal reason.
+Question one: does anyone touch this code? If the answer is no, leave it. That is the quiet file from the scatter plot. The exception is a security or legal problem.
 
-Two: is the problem spread thinly everywhere? Then clean a little each time you are there. That is the Boy Scout rule.
+Question two: is the problem small, but spread everywhere? Bad names, missing types, long lines. Then do not plan a big project. Clean a little each time you are in the file for another reason. This is called the Boy Scout rule. Keep that clean-up in its own commit, so the reviewer can see what is what.
 
-Three: do people outside your team depend on it? Then you need old and new side by side for a while.
+Question three: do people outside your team depend on it? Then you cannot just change it, because you cannot change their code. You need the old and the new form side by side for a while. That is parallel change.
 
-Four: is the structure itself wrong? Then replace it piece by piece behind a front door.
+Question four: is the structure itself wrong? Not one bad function, but the way the parts are cut. Then replace it piece by piece. That is the strangler fig. I will explain both names on the next slide.
 
-If none of these fit, it is one bad spot: put it in the plan and refactor it properly. Many teams keep a fixed share of time for this.
+And if none of the four fits, it is one bad spot in a normal system. Put it in the plan, pin the behaviour, and refactor in small steps. That is what our demo does.
 
-Try it: our public timetable has a badly named field, and three other apps read it. Which question stops you? [Question three.]
+Try one with me. Our public timetable has a field with a bad name. It is called "tm", and three other apps read it. Which question stops you?
+
+*[Wait 20 seconds.]*
+
+Question three. If you just rename it, three apps break tonight. So you add the new name, keep the old one for now, and tell the three teams.
 
 ### Slide 19: Three ways to change it while it is running
 
 *Minute 34 to 36*
 
-These three names sound alike, so here is one line for each.
+Three names that sound alike. The question is always the same: how do we change something big while people are using it?
 
-Strangler fig: put a front door in front of the old system. Move one feature at a time behind it. When nothing is left in the old part, switch it off.
+First, the strangler fig. It is named after a plant that grows around a tree and slowly takes its place. You put a front door before the old system, and all requests go through it. Then you move one feature behind that door to the new system. Then the next one. When the old system has nothing left to do, you switch it off. Use this for a whole system.
 
-Branch by abstraction: the same idea inside one codebase. Put an interface in the middle, build the new part behind it, then switch.
+Second, branch by abstraction. It is the same idea, but inside one codebase. Say your code calls one payment library in forty places. You put an interface in the middle, and all forty places call the interface. Then you build the new payment code behind it, and switch over. You do not need a long-lived Git branch, even if the name sounds like one.
 
-Parallel change: for something other people call. First add the new form. Then move the callers. Then remove the old form.
+Third, parallel change. This is for something that others call, like our timetable field. Add the new form. Move the callers, one after another. Remove the old form when nobody uses it. Please do the last step. If you forget it, you keep two forms for ever, and you have new debt.
 
-What they share: you can stop halfway and everything still works.
+Look at what they share, at the bottom. You can stop halfway, and everything still works. If your plan has three months where nothing works, it is not one of these. It is a rewrite.
 
 ### Slide 20: A rewrite throws away rules nobody wrote down
 
 *Minute 36 to 38*
 
-"Let's just rewrite it." We have all said it.
+"This code is terrible. Let's just rewrite it." I think all of us have said that.
 
-In 2000 Joel Spolsky called it the worst strategic mistake a software company can make. His example was Netscape. His point: old code looks ugly partly because it is full of fixes, and each fix was a real problem once. A rewrite drops them, and gives competitors two or three years.
+In 2000 Joel Spolsky wrote a famous article against it. His example was Netscape. His point is this: old code is ugly partly because it is full of small fixes. Each strange line was a real problem for a real user once. When you throw away the code, you throw away the fixes, and you give your competitors two or three years.
 
-That is an opinion piece about one company, so do not treat it as proof. There are cases for a rewrite: the system is small, you know all its rules, or the platform is gone.
+That is one man's opinion about one company, so it is not proof. And sometimes a rewrite is right: when the system is small, when you really know all its rules, or when the platform is gone.
 
-Our question for you: agents can now rewrite a module in minutes. Does that change the argument?
+But he wrote it when a rewrite took years. An agent can rewrite a module in minutes. Does that change the argument?
 
-[One answer.] Our view: writing got cheap. Finding the hidden rules did not. The demo shows this.
+*[Wait 20 seconds. Take one answer.]*
+
+Our view: writing got cheap. Finding the rules that nobody wrote down did not. Speaker 4 will now show you one of those rules.
 
 ## Speaker 4
 
@@ -268,65 +349,127 @@ Our question for you: agents can now rewrite a module in minutes. Does that chan
 
 *Minute 38 to 39*
 
-Now we do it live. This is a small refund calculator for the shuttle app. We wrote it for this class, and we put a few odd rules in on purpose, like real old code has.
+Thank you. This is a small refund calculator for our shuttle app. We wrote it for this class, and we hid a few odd rules in it on purpose, because real old code has them too.
 
-It scores 22 for complexity. It has changed more than any other file in the repo; we built that history for the demo, so do not read it as real data. It has five tests, and all pass.
+Three numbers. Complexity 22, a D. Seven commits, more than any other file here. We made up that history, so it is only an example. And five tests, all green.
 
-We will go round the loop twice. First with a vague request and no safety net. Then with a clear request and tests that pin the behaviour.
+We go round this loop twice: first with a vague request, then with a clear one.
 
-Before we start: do you think five green tests are enough? Yes or no in the chat.
+Before we start: are five green tests enough to trust a clean-up? Yes or no in the chat.
 
-*[Switch to the terminal and follow demo/DEMO_SCRIPT.md.]*
+*[Switch to the terminal. The commands are in demo/DEMO_SCRIPT.md.]*
 
 ### Slide 22: All five tests pass, and the report loses money
 
 *Minute 39 to 48*
 
-*[This slide is the backup for demo stages 1 to 3. Show it after the live run, or instead of it if the live run fails.]*
+*[Stage 1, measure. Terminal in demo/. Run radon.]*
 
-This is a recorded run from 22 December 2026 with Claude Haiku 5.5. The request was: clean up this file, make it simple and modern, fix bad practices.
+First we measure, before we change anything. Here is quote_refund: D, 22. The other functions are all A.
 
-The new code looks better. Five tests pass. The agent also said it compared 72,768 cases and found no difference. It sounds very safe.
+*[Run the change count.]*
 
-But read to the end. The last lines say that voucher=None now raises an error, and that no caller in the repo does this.
+And here is how often each file changed. Refunds seven times, the others once. Complex and always changing, so this is our hotspot.
 
-Now run our characterisation tests: two fail. A booking with voucher set to None used to work. Now it crashes inside, and the nightly report skips that booking without telling anyone.
+*[Stage 2, generate. Go to live-1, start the agent, paste the first request.]*
 
-Same two bookings: before, 2 dollars 50. After, 1 dollar 25.
+Here is our request. "Clean up refunds.py. It is old and hard to read. Make it simple, modern and easy to maintain, remove duplication and fix bad practices. The existing tests must still pass." It sounds reasonable. I think many of us write requests like this. I use a smaller model today, on purpose. I will tell you why later.
 
-So the agent told us, but in the last lines, under a first line that says nothing changed. How many of us read that far? In three other runs, the voucher change was not mentioned at all. And to be fair, the first version of our own comparison script missed it too. The pinned tests caught it.
+*[Press Enter. While the agent works, show the old refunds.py in another window.]*
+
+While it works, let's read the old code. Two loops, one for the city and one for the airport. They look like copies. But look closely. City says "i greater than 3". Airport says "i greater or equal 3". So the city discount starts on trip five, and the airport discount on trip four. Is that a bug, or a rule? The code does not tell us.
+
+Next, the refund rules. Students need more than 24 hours. Staff need 24 hours or more. Again, almost the same.
+
+And here, near the end: "if voucher, subtract the voucher". Please remember this line.
+
+Now your prediction. What will the agent break? Type one thing in the chat.
+
+*[Wait 30 seconds. Read out two answers. If the agent needs more than 3 minutes, use replay-1 and say so.]*
+
+It is done. Let's look at the answer. Shorter functions, no copies. And the five tests pass. If this was a pull request on a busy day, would you merge it?
+
+*[Wait 10 seconds.]*
+
+*[Stage 3, verify. In demo/, run tools/check.sh on the workspace.]*
+
+We do not trust, we check. This script does five things. Let's read them from the top.
+
+One, the five old tests. All green. Two, complexity. Much lower than 22, so the clean-up did improve the code. Three, our pinned tests. We have 76 tests that record what the old code did, and the agent has not seen them.
+
+*[If the live run failed some pinned tests, say:]*
+
+And here we have failures. The old tests said everything is fine, and these say it is not.
+
+*[If the live run passed them all, say:]*
+
+All green. This time the agent did it right, and that is a real result too. But we could not know that from the five old tests. Let me show you a recorded run from 22 December, with the same request and the same model.
+
+*[Then run tools/check.sh on replay-1. Two pinned tests fail there.]*
+
+Four, the nightly report. Two bookings, and one of them has voucher set to None. The old code says 2 dollars 50. The new code says 1 dollar 25. Half of the money is missing from the report, and there is no error message.
+
+Five, we run old and new code on more than 126 thousand inputs. In the recorded run, almost 12 thousand give a different result.
+
+*[Show slide 22.]*
+
+Here is the reason, from the recorded run. The old line was "if voucher, then subtract". The new line just subtracts. It is shorter, and it looks the same. But None is not a number, so Python raises an error. The nightly report catches every error and skips that booking without a word.
+
+Now read what the agent told us. Its first line says: no change in output. Its last lines say: voucher None now raises an error, but no caller here does that. So it did tell us, at the very end, under a first line that says all is well. How many of us read that far? In the three other runs with this bug, the agent did not mention it at all.
+
+And we were not better. The first version of our own comparison script never tried None, so it missed the bug too. The pinned tests caught it.
 
 ### Slide 23: We fixed the request, not just the code
 
 *Minute 48 to 52*
 
-*[Demo stage 4.]*
+*[Stage 4, refine. Show slide 23.]*
 
-We could tell the agent "handle None". That fixes one bug. The next clean-up brings another one. So we fix the request.
+What do we do now? The quick answer is to type "please handle None". That repairs this bug. But next month there is another file and another clean-up, and it breaks a different rule. So we do not only fix the code. We fix the request.
 
-On the left, the first request. "Fix bad practices" gives the agent permission to change behaviour. It did what we asked.
+Look at the left side, and be honest. "Fix bad practices." We gave the agent permission to change things, and we did not say what must stay. It did what we asked.
 
-On the right: a number to reach, what must stay the same, one small step per commit, and stop if a test fails.
+On the right is the second request. First, a goal with a number: complexity five or less for each function. Now we both know when it is finished. Second, what must stay the same: results, errors, function signatures. Third, small steps: one technique per commit, so we can read every step and undo just one. Fourth, a check: run all tests after each step, and if one fails, go back and explain.
 
-And one line we like: two rules that look alike may differ on purpose. If you find a difference, keep it and tell me.
+And the last line is our favourite. "Two rules that look alike may differ on purpose. If you find a difference, keep it and mention it." We do not name the rule, because in real life you do not know it yet. We only say that such rules may exist.
 
-*[Run the second request while explaining. Watch the commits appear.]*
+There is one more change, and it is not in the text. The 76 pinned tests are now in the project before the agent starts. So the agent can run them too, and it sees its own mistake.
+
+*[Go to live-2, start the agent, paste the second request, and press Enter.]*
+
+Let's run it. While it works, one question for you: which line on the right would have stopped the voucher bug?
+
+*[Wait 25 seconds. Take one answer.]*
+
+We think it is "same results, same errors". That line says None must keep working. And the pinned tests turn that line into something a machine can check.
+
+*[Stage 5 starts. Run git log --oneline in live-2 when commits appear.]*
+
+Look at the history. Not one big change, but small commits, and each message says one thing. If the third one is wrong, we go back to the second. Reviewing this is much easier than reviewing one big diff.
 
 ### Slide 24: With pinned behaviour, complexity fell from 22 to 5
 
 *Minute 52 to 56*
 
-*[Demo stages 5 and 6.]*
+*[Stage 5, verify. Run tools/check.sh on live-2. If the agent needs more than 3 minutes, use replay-2 and say so.]*
 
-Second round: all 81 tests pass, five old and 76 new. Complexity went from 22 to 5 at most. The comparison found no difference.
+The same check as before. Let's read it from the top again. The five old tests. The highest complexity. The 76 pinned tests. The nightly report: did we get our 2 dollars 50 back? And old against new.
 
-One run proves little, so we repeated it. First request, five runs for each of three models. Every run passed the old tests. With the smaller model, four of five changed behaviour. With the two larger models, zero of five.
+*[Read the real results aloud. In the recorded run: all tests pass, complexity 5, report 2.50, no difference. If a test fails, read its name and say which rule it protects.]*
 
-Second request, 6 runs, zero changed behaviour.
+*[Stage 6, close. Show slide 24.]*
 
-Be careful with this. It is one small file and few runs. We changed two things at once, the request and the tests, so we cannot say which one helped more. And in an earlier round, agents could see our comparison script, and some of them used it. A visible safety net helps too.
+One run proves very little, so we repeated it. The chart shows the first request, with five runs for each of three models. All fifteen runs passed the five old tests. With the smaller model, four out of five changed the behaviour. With the two larger models, none did.
 
-One debt is still there: the except that hides every error. We kept it, because removing it changes behaviour. That is a decision for people, not for a clean-up.
+So yes, we chose the smaller model for the live demo because it fails more often. The point is not that this model is bad. The point is that all fifteen runs looked equally good, and the old tests could not tell us which four were wrong.
+
+With the second request and the pinned tests we did six runs, five of them with the smaller model. Nothing changed in any of them.
+
+Now the limits, because we do not want to oversell this. It is one small file, and we wrote it ourselves. Six runs are not many. And we changed two things at once, the request and the tests, so we cannot say which one helped more.
+
+One debt is still in the code. The nightly report still catches every error and says nothing. That is bad practice, and it hid our bug. Why did we not fix it? Because fixing it changes behaviour. Somebody has to decide what the report does with a broken booking. That is a decision for a person, and it gets its own commit.
+
+Back to Speaker 3.
 
 ## Speaker 3
 
@@ -334,41 +477,55 @@ One debt is still there: the except that hides every error. We kept it, because 
 
 *Minute 56 to 58*
 
-When something breaks, do not change code until you can make it fail on demand.
+Thank you. In the demo we knew that something was wrong. Normally you get a message that says "sometimes my booking disappears", and that is all. What now?
 
-Four steps. Reproduce it. Narrow it down. Test one idea at a time. Then write down what you learned.
+The gambler changes a line, runs it, changes another line, and hopes. Sometimes it works, but nobody knows why. The scientist does four things.
 
-Our example: bookings disappear, but only around midnight. We fix the clock in a test, and now it fails every time.
+First, reproduce it. Make it fail every time. In our example, bookings disappear only around midnight. You do not want to wait for midnight, so you set the clock in a test, and now it fails whenever you like.
 
-To narrow it down, git bisect searches your history. Give it one good commit and one bad one. It halves the range each time. A thousand commits need about ten checks.
+Second, narrow it down. If it worked last month and fails today, let Git search for you. That is the command on the left, git bisect. You give it one good version and one bad one. It jumps to the middle and runs your test, then takes the half where the bug must be. A thousand commits need only about ten checks.
 
-If it happens only in production, you need logs and traces that were there before the bug. And after an incident, write the postmortem we saw at the start: no blame, clear actions.
+Third, test one idea at a time. If you change three things and it works, you do not know which one helped.
+
+Fourth, write it down. If users were hurt, that is the blameless postmortem from the start: what let it happen, what do we change, and who does it by when.
+
+An agent can help with all four. But ask it for a failing test first, not for a fix.
+
+And if it happens only in production, you need logs that were already there. You cannot add them to yesterday.
 
 ### Slide 26: Code without tests is legacy, even if it is new
 
 *Minute 58 to 60*
 
-Michael Feathers has a useful definition: legacy code is code without tests. So code an agent wrote this morning, with no tests, is already legacy.
+What is legacy code? Most people say old code. Michael Feathers gives a better definition: it is code without tests. Age does not matter. So if an agent wrote a module this morning and nobody tested it, you already have legacy code by lunch.
 
-How do you test old code that was not built for it? Look for a seam: a point where a test can replace one part and leave the rest alone.
+And here is the trap. To change it safely, you need tests. But to test it, you often have to change it first.
 
-Left: the function reads the real clock, so a test cannot choose the time. Right: the clock comes in as a parameter. Real code still uses the real clock. A test can say "it is midnight".
+The way out is a seam. That is a place where a test can swap one part and leave everything else as it is. Look at the left. This function sends a reminder one hour before the shuttle leaves. It reads the real clock inside. How do you test midnight? You would have to sit there at midnight.
 
-That small change is often the first step before you can write characterisation tests.
+On the right we made one small change. The clock is now a parameter, and the default is still the real clock. So all the old callers work as before. But a test can hand in its own clock and say: it is one minute before midnight.
+
+So the order is at the bottom. Find a seam. Pin what the code does today. Then change it, in small steps.
+
+Notice the second step. We pin what it does, not what it should do. If you find a bug on the way, write it down, but do not fix it in the same change. Otherwise, when a number is different, you cannot tell whether that was your fix or your mistake.
 
 ### Slide 27: Tests keep what it does. Only you can keep why
 
 *Minute 60 to 62*
 
-Tests protect what the code does. Nothing protects the reason, unless you write it down.
+So tests keep what the code does. But they cannot keep the reason. Look at the two comments at the top. It is the same code twice: hold the seat for 600 seconds.
 
-Look at the two comments. The first repeats the code. The second stops someone from breaking payments next year.
+The left comment repeats the code. The right one says that the payment page expires at 600 seconds. Now imagine that a colleague changes it to 900. With the left comment, they just do it, and some people pay on a page that has expired. With the right comment, they stop and think.
 
-Three short documents help. A decision record: what we chose, and why. A why-comment next to odd code. And a runbook: what to do when it breaks at 3 a.m.
+You do not need long documents. Three short ones help. A decision record, about one page: what we chose, and why. A why-comment, right next to the odd code. And a runbook: what to do when it breaks at three in the morning and the expert is asleep.
 
-Agents need these too. If the reason is not in the repository, the agent cannot know it.
+This matters even more with agents. Your colleague may remember the meeting. The agent was not in the meeting. If the reason is not in the repository, it has no way to know.
 
-At the bottom is the book's maturity ladder. It is a description, not a test. Where is your project team today?
+At the bottom is a ladder from the book. One: we only put out fires. Two: we fix debt when it blocks us. Three: we have fixed time for it. Four: we measure it. Five: it is part of every change. Where is your project team today? Type a number in the chat.
+
+*[Wait 10 seconds. Read out two numbers.]*
+
+Nobody has to be at five. Just try the next step. Speaker 5 now looks at the research.
 
 ## Speaker 5
 
@@ -376,29 +533,45 @@ At the bottom is the book's maturity ladder. It is a description, not a test. Wh
 
 *Minute 62 to 65*
 
-Is our demo a special case? This paper from February 2026 asked the same question at scale.
+Thank you. After the demo you may think: fine, but that was one small file, and you built it yourselves. That is a fair point. So we looked for people who asked the same question with much more data.
 
-Six models refactored Python problems. The authors did not trust the tests. They ran old and new code on one or two thousand generated inputs and compared the results.
+This paper is from February 2026, by Dristi and Dwyer. They took small Python problems and asked six language models to refactor the solutions. Then they asked: does the new code still do the same thing?
 
-Between 19 and 35 percent of the refactorings changed behaviour, depending on the model. And of those wrong ones, about one in five still passed the existing tests: 202 out of 933.
+The interesting part is how they checked. They did not trust the existing tests. They ran the old and the new version on one to two thousand generated inputs for each problem, and compared the results. It is the same idea as part five of our check script, only much bigger.
 
-Now the limits. These are small benchmark problems, only Python, and the models could not run code and fix themselves like an agent can. The newest models are not there. In our demo, the two larger models made no mistakes, so the numbers may be lower today. It is also a preprint.
+Look at the chart. For the best model here, 19 percent of the refactorings changed the behaviour. For the worst one, 35 percent. And remember what the task was: change the structure, keep the behaviour. So roughly one in five to one in three did not do the job.
 
-What it adds to the chapter: passing the tests you have is not the same as behaving the same.
+Now the box on the right, which matters most for us. There were 933 wrong refactorings. How many of them passed the tests that came with the problem? 202. That is about one in five. In a real project, those are the ones you merge, because everything is green.
+
+Now the limits. These are small exercises, not real systems, and only Python. The models could not run the code, see an error and try again, as our agent can. And the newest models are not in the list. In our demo the two larger models made no mistake in ten runs, so today's numbers may be lower. It is also a preprint, so do not treat it as the last word.
+
+What does it add to the chapter? The chapter says: have tests before you refactor. This paper says: having tests is not enough. Ask what they check. Comparing old and new code on many inputs is cheap, and it finds things that nobody thought of.
 
 ### Slide 29: AI also repays debt, but mostly the easy kind
 
 *Minute 65 to 68*
 
-The second paper gives another view. It looked at 302 thousand commits made by AI tools in more than six thousand GitHub projects.
+The first paper makes AI look bad. The second one is more mixed, and that is why we chose it.
 
-Look at code smells: small quality problems. AI commits fixed slightly more than they added. So AI does not only add debt.
+It is by Liu and colleagues, also from 2026. They looked at real projects: about 302 thousand commits made by AI tools, in more than six thousand GitHub repositories. For each commit, they ran analysis tools on the code before and after, and counted which problems appeared and which ones went away.
 
-But for bugs and security problems it was the other way round: they added more than they fixed. And of all the problems AI added, 22.7 percent are still in the latest version.
+Start with the chart. It shows code smells: small quality problems that make code harder to work with. AI commits added 433 thousand of them, and fixed 440 thousand. So they fixed slightly more than they added. "AI only makes debt" is too simple.
 
-One big limit: the paper does not compare with human commits. So it does not say AI is worse than us.
+Now the first box on the right. For bugs and security problems it was the other way round. There they added more than they fixed.
 
-Put the two papers together. Smells are about how code looks. Equivalence is about what it does. An agent can improve the first and break the second. That is exactly what we saw in the demo.
+And do the problems stay? The authors followed each one to the newest version of the project. 22.7 percent were still there. So most of them went away, but more than one in five stayed, and somebody now owns them.
+
+Be careful with one thing. The paper has no comparison with commits from people. So nobody can use it to say that AI is worse than we are. It also sees only commits that say they were made with AI, and only problems that a tool can detect.
+
+Now put the two papers together. One says that refactorings often change the behaviour. The other says that AI cleans up slightly more smells than it makes. Can both be true?
+
+*[Wait 15 seconds. Take one answer.]*
+
+Yes, they can. A smell is about how the code looks. Behaviour is about what it does. An agent can improve the first and break the second in the same commit. You saw it in the demo: lower complexity, and half of the money missing from the report.
+
+So when a tool tells you that the code is cleaner, ask one more question. Cleaner, and still the same?
+
+Now it is your turn.
 
 ## Everyone
 
@@ -406,26 +579,44 @@ Put the two papers together. Smells are about how code looks. Equivalence is abo
 
 *Minute 68 to 73*
 
-Five minutes, two cases. Left half of the room takes A, right half takes B. On Teams, answer in the chat with A or B first. Two minutes to talk, then we share.
+*[Speaker 3 leads this slide. Speaker 5 reads the chat.]*
 
-Case A, what we listen for: do not approve yet. What do the existing tests check? Write tests on the old version, run them on the new one, compare on real data. Then change the process: tests on the old code first, small commits. Follow-up: the new number looks more correct than the old one. Do you merge?
+Now you decide. We have two cases, and five minutes.
 
-Case B, what we listen for: ignoring it and rewriting it are both out. Look at which functions change, how many bugs come from here, and why twelve people edit it. Pin the busy functions, then small steps. Follow-up: what number would make you leave it alone?
+Case A. An agent cleaned up a 600-line revenue report. Complexity went from 38 to 9, 200 lines are gone, and the tests pass. Do you approve it? What do you change in your process? Case B. A file has complexity 47, twelve people edited it in six months, and the tests cover 14 percent. What do you do, and what do you look at first?
 
-Model answers are in presentation/review_questions.md.
+The left half of the room takes A, and the right half takes B. Online, choose one and start your message with A or B. You have two minutes.
+
+*[Wait 120 seconds. Say when 30 seconds are left.]*
+
+Let's start with A. Who approves it?
+
+*[Take 20 seconds for one answer.]*
+
+Our answer: not yet. First ask what those tests check. Then write tests on the old version, run them on the new one, and compare both on last month's data. For the process: tests on the old code come first, and the clean-up comes in small commits.
+
+Now B. What do you look at first?
+
+*[Take 20 seconds for one answer.]*
+
+Our answer: you cannot ignore it, because it costs you every week. And you cannot rewrite it, because with 14 percent coverage nobody knows all its rules. So look at which functions change most, and pin those first. Then ask why twelve people need this file. Maybe it does too many jobs.
+
+*[If there is time, ask one more: in case A, one number is different, and the new one looks more correct. Do you merge? We would not. It is a fix, so it needs its own change and somebody's decision. Longer answers are in presentation/review_questions.md.]*
 
 ### Slide 31: Three things to remember
 
 *Minute 73 to 75*
 
-Three things.
+*[Speaker 1 closes.]*
 
-One: pay the debt that costs you now. Look for code that is complex and keeps changing. Leave the quiet mess alone.
+Let's go back to where we started. Knight Capital had old code that nobody deleted, a change that nobody tested, and a release that nobody checked. Each one looked small on its own day. Here are three things to take with you.
 
-Two: pin the behaviour before anyone cleans up, person or agent. Green tests only cover what somebody thought of.
+One: pay the debt that costs you now. Look for code that is complex and always changing. Leave the quiet mess alone, unless it is a security risk.
 
-Three: when the agent gets it wrong, fix the request and the process, not only the code.
+Two: pin the behaviour before anyone cleans up, a person or an agent. Green tests cover only what somebody thought of. You saw five green tests and half a report.
 
-And one question to take home: which file in your team project changes most, and what would catch a wrong clean-up of it?
+Three: when the agent gets it wrong, fix the request, not only the code. Otherwise the next clean-up breaks something again.
 
-Thank you. The slides and the demo repo will be on Canvas.
+And one question to take home. Which file in your own project changes most, and what would catch a wrong clean-up of it? In the tutorial you will answer exactly that, on your own code.
+
+Thank you for listening. The slides will be on Canvas. We have time for questions in the break, and we are watching the chat.

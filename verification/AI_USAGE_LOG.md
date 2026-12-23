@@ -11,3 +11,4 @@
 | 2026-12-22 | 8 | Claude Code, claude-opus-5-6 | Sceptical review | `team-only/instructor_review.md` | Compared with recorded evidence | See that file | TODO |
 | 2026-12-22 | Tutorial | Claude Code, claude-opus-5-6 | Write the tutorial, starter app, slides and leader's guide | `tutorial/` | Built from scratch, unzipped and tested; slides rendered and looked at | See the verification log | TODO |
 | 2026-12-22 | Tutorial | Claude Code: claude-haiku-5-5, claude-sonnet-5-6 | Do the tutorial as a student team would | Notes for the team | Tests, input comparison, radon | One run was blocked from running Python; prompt improved | TODO |
+| 2026-12-23 | Lecture script | Claude Code, claude-opus-5-6 | Write longer speaker text for every slide, to fit 75 minutes | `team-only/SCRIPT_LECTURE.md`, speaker notes | Word count per slide; phrases compared with the textbook; wording compared with the rendered slides | Not rehearsed with a clock yet | TODO |
